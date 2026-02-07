@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MahaPlots | Premium Plot Discovery Maharashtra</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons (via CDN) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary-navy: #0f172a;
+            --accent-emerald: #10b981;
+            --accent-gold: #fbbf24;
+            --royal-blue: #2563eb;
+            --bg-dark: #020617;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-muted: #94a3b8;
+            --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Custom Scrollbar --- */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-emerald); border-radius: 10px; }
+
+        /* --- Header & Sticky Filter Bar --- */
+        header {
+            background: linear-gradient(to right, var(--primary-navy), #1e293b);
+            padding: 2rem 1rem 4rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -50px;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background: var(--bg-dark);
+            border-radius: 50% 50% 0 0;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #fff, var(--accent-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .sticky-filter-wrapper {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 0.75rem 0;
+            transition: var(--transition-smooth);
+        }
+
+        .filter-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        /* --- UI Components --- */
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            transition: var(--transition-smooth);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(16, 185, 129, 0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-emerald);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* --- Dropdowns --- */
+        .dropdown-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .dropdown-trigger {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            padding: 0.8rem 1.2rem;
+            border-radius: 1rem;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 110%;
+            left: 0;
+            width: 100%;
+            max-height: 400px;
+            overflow-y: auto;
+            background: #0f172a;
+            border: 1px solid var(--glass-border);
+            border-radius: 1rem;
+            display: none;
+            z-index: 1001;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .dropdown-menu.active { display: block; animation: slideUp 0.3s ease; }
+
+        .group-label {
+            padding: 0.8rem 1rem;
+            background: rgba(255,255,255,0.05);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .option {
+            padding: 0.8rem 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .option:hover { background: var(--royal-blue); color: white; }
+
+        /* --- Sliders & Buttons --- */
+        .range-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            outline: none;
+            margin: 1.5rem 0;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-emerald);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--accent-emerald);
+        }
+
+        .chip-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-top: 1rem;
+        }
+
+        .chip {
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .chip.active {
+            background: var(--accent-emerald);
+            border-color: var(--accent-emerald);
+            color: white;
+        }
+
+        /* --- Intent Cards --- */
+        .intent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+
+        .intent-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.25rem;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .intent-card i {
+            display: block;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+            transition: 0.3s;
+        }
+
+        .intent-card.active {
+            border-color: var(--accent-emerald);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .intent-card.active i { color: var(--accent-emerald); transform: scale(1.2); }
+
+        .intent-card p { font-size: 0.8rem; font-weight: 600; }
+
+        /* --- Toggles & Checkboxes --- */
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 22px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: 0.3s;
+        }
+
+        .toggle-switch.active { background: var(--accent-emerald); }
+        .toggle-switch.active::after { left: 24px; }
+
+        /* --- Why Choose Us Section --- */
+        .benefits-section {
+            max-width: 1200px;
+            margin: 4rem auto;
+            padding: 0 1rem;
+        }
+
+        .benefit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .benefit-item {
+            padding: 2rem;
+            text-align: left;
+        }
+
+        .benefit-item i {
+            color: var(--accent-gold);
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .benefit-item h4 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .benefit-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* --- Layout --- */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 2rem;
+        }
+
+        .filter-main { display: flex; flex-direction: column; gap: 2rem; }
+
+        .collapsible-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding-bottom: 0.5rem;
+        }
+
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+        }
+
+        .collapsible-content.open { max-height: 1000px; }
+
+        /* --- Footer --- */
+        footer {
+            background: #020617;
+            border-top: 1px solid var(--glass-border);
+            padding: 4rem 1rem 2rem;
+            margin-top: 6rem;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .footer-links h5 {
+            color: var(--accent-emerald);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .footer-links a {
+            display: block;
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-bottom: 0.8rem;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .footer-links a:hover { color: white; transform: translateX(5px); }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 2rem;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* --- Form System --- */
+        .form-sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .inquiry-form input, .inquiry-form textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            color: white;
+            margin-bottom: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .inquiry-form input:focus { border-color: var(--accent-emerald); box-shadow: 0 0 10px rgba(16, 185, 129, 0.2); }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, var(--accent-emerald), #059669);
+            border: none;
+            border-radius: 1rem;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            transition: var(--transition-smooth);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        /* --- Animations --- */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s ease-out; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* --- Success Popup --- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: var(--primary-navy);
+            padding: 3rem;
+            border-radius: 2rem;
+            text-align: center;
+            border: 1px solid var(--accent-emerald);
+            max-width: 400px;
+        }
+
+        /* --- Mobile Responsiveness --- */
+        @media (max-width: 968px) {
+            main { grid-template-columns: 1fr; }
+            .form-sidebar { position: static; }
+            .sticky-filter-wrapper { padding: 0.5rem; }
+            .filter-container { flex-direction: column; gap: 0.5rem; align-items: stretch; }
+            .dropdown-wrapper { width: 100%; }
+            .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">MAHAPLOTS</div>
+        <p style="color: var(--text-muted)">Maharashtra's Elite Plot Discovery Portal</p>
+    </header>
+
+    <div class="sticky-filter-wrapper">
+        <div class="filter-container">
+            <!-- 1st Dropdown: Select State -->
+            <div class="dropdown-wrapper">
+                <div class="dropdown-trigger" id="stateTrigger">
+                    <span id="stateText">Maharashtra</span>
+                    <i data-lucide="map" size="18"></i>
+                </div>
+                <div class="dropdown-menu" id="stateMenu">
+                    <div class="option" onclick="selectState('Maharashtra')">Maharashtra</div>
+                    <div class="option" onclick="selectState('Goa')">Goa (Coming Soon)</div>
+                    <div class="option" onclick="selectState('Gujarat')">Gujarat (Coming Soon)</div>
+                    <div class="option" onclick="selectState('Karnataka')">Karnataka (Coming Soon)</div>
+                </div>
+            </div>
+
+            <div class="dropdown-wrapper">
+                <div class="dropdown-trigger" id="locationTrigger">
+                    <span id="locationText">Select Location</span>
+                    <i data-lucide="chevron-down" size="18"></i>
+                </div>
+                <div class="dropdown-menu" id="locationMenu">
+                    <!-- Dynamic Groups -->
+                </div>
+            </div>
+            
+            <div class="dropdown-wrapper" style="min-width: 150px;">
+                <div class="dropdown-trigger">
+                    <span>Budget Mode</span>
+                    <i data-lucide="sliders" size="18"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <div class="filter-main">
+            <!-- 1. Purpose -->
+            <section class="reveal">
+                <h3 class="section-title"><i data-lucide="target" size="18"></i> Purpose of Buying</h3>
+                <div class="intent-grid" id="purposeGrid">
+                    <div class="intent-card" data-val="Villa">
+                        <i data-lucide="home" size="32"></i>
+                        <p>Build a Villa</p>
+                    </div>
+                    <div class="intent-card" data-val="Second Home">
+                        <i data-lucide="palmtree" size="32"></i>
+                        <p>Second Home</p>
+                    </div>
+                    <div class="intent-card" data-val="Investment">
+                        <i data-lucide="trending-up" size="32"></i>
+                        <p>Investment</p>
+                    </div>
+                    <div class="intent-card" data-val="Farm Living">
+                        <i data-lucide="sprout" size="32"></i>
+                        <p>Farm Living</p>
+                    </div>
+                    <div class="intent-card" data-val="Airbnb">
+                        <i data-lucide="key" size="32"></i>
+                        <p>Holiday Rental</p>
+                    </div>
+                    <div class="intent-card" data-val="Retirement">
+                        <i data-lucide="heart" size="32"></i>
+                        <p>Retirement</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Budget Slider -->
+            <section class="glass-card reveal">
+                <h3 class="section-title"><i data-lucide="indian-rupee" size="18"></i> Investment Range</h3>
+                <div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 1.5rem">
+                    <span>₹5L</span>
+                    <span id="budgetDisplay" style="color: var(--accent-gold)">₹25L</span>
+                    <span>₹2Cr+</span>
+                </div>
+                <input type="range" class="range-slider" min="5" max="200" value="25" id="budgetSlider">
+                <div class="chip-group">
+                    <div class="chip" data-val="15">Under ₹15L</div>
+                    <div class="chip active" data-val="25">₹15L – ₹25L</div>
+                    <div class="chip" data-val="40">₹25L – ₹40L</div>
+                    <div class="chip" data-val="60">₹40L – ₹60L</div>
+                    <div class="chip" data-val="100">₹60L+</div>
+                </div>
+            </section>
+
+            <!-- 3. Plot Size -->
+            <section class="glass-card reveal">
+                <h3 class="section-title"><i data-lucide="maximize" size="18"></i> Plot Size (sq ft)</h3>
+                <div class="chip-group" id="sizeChips">
+                    <div class="chip" data-val="Under 1000">Under 1k</div>
+                    <div class="chip active" data-val="1000-2000">1k – 2k</div>
+                    <div class="chip" data-val="2000-4000">2k – 4k</div>
+                    <div class="chip" data-val="4000+">4k+</div>
+                    <div class="chip" data-val="Acre">Farm/Acre</div>
+                </div>
+            </section>
+
+            <!-- 4. Connectivity -->
+            <section class="glass-card reveal">
+                <h3 class="section-title"><i data-lucide="zap" size="18"></i> Connectivity & Location Advantage</h3>
+                <div class="toggle-row">
+                    <span>Near Railway Station (≤5 km)</span>
+                    <div class="toggle-switch" data-key="Near Station"></div>
+                </div>
+                <div class="toggle-row">
+                    <span>Highway Touch / Direct Access</span>
+                    <div class="toggle-switch" data-key="Highway Touch"></div>
+                </div>
+                <div class="toggle-row">
+                    <span>≤90 mins from Mumbai</span>
+                    <div class="toggle-switch active" data-key="MUM Access"></div>
+                </div>
+                <div class="toggle-row">
+                    <span>≤90 mins from Pune</span>
+                    <div class="toggle-switch" data-key="PUN Access"></div>
+                </div>
+            </section>
+
+            <!-- 5. Advanced Filters -->
+            <section class="glass-card reveal">
+                <div class="collapsible-header" id="advTrigger">
+                    <h3 class="section-title" style="margin-bottom:0"><i data-lucide="plus-circle" size="18"></i> Advanced Specifications</h3>
+                    <i data-lucide="chevron-down" id="advIcon"></i>
+                </div>
+                <div class="collapsible-content" id="advContent">
+                    <div style="padding-top: 1.5rem">
+                        <p style="font-size: 0.8rem; margin-bottom: 0.5rem; color: var(--text-muted)">PROJECT TYPE</p>
+                        <div class="chip-group" style="margin-bottom: 1.5rem">
+                            <div class="chip active">Gated Community</div>
+                            <div class="chip">Independent NA</div>
+                            <div class="chip">Agricultural</div>
+                        </div>
+                        
+                        <p style="font-size: 0.8rem; margin-bottom: 0.5rem; color: var(--text-muted)">LEGAL STATUS</p>
+                        <div class="chip-group">
+                            <div class="chip active">NA Approved</div>
+                            <div class="chip active">Clear Title</div>
+                            <div class="chip">Bankable</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="form-sidebar reveal">
+            <div class="glass-card" style="border-color: var(--royal-blue); background: rgba(37, 99, 235, 0.05)">
+                <h3 style="margin-bottom: 1rem">Unlock Best Deals</h3>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem">Our advisors will curate a personalized list based on your filters.</p>
+                <form class="inquiry-form" id="mainInquiry">
+                    <input type="text" placeholder="Your Name" required id="userName">
+                    <input type="tel" placeholder="Mobile Number" required id="userPhone">
+                    <textarea rows="4" placeholder="Any specific requirements?" id="userMessage"></textarea>
+                    
+                    <button type="submit" class="submit-btn">
+                        <i data-lucide="send" size="18"></i>
+                        Get Recommendations
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Why Choose Us -->
+    <section class="benefits-section reveal">
+        <h2 class="section-title" style="font-size: 1.5rem; color: white; justify-content: center;">Why Choose MahaPlots?</h2>
+        <div class="benefit-grid">
+            <div class="glass-card benefit-item">
+                <i data-lucide="shield-check" size="40"></i>
+                <h4>100% Legal Verification</h4>
+                <p>We only list plots with clear titles, NA approvals, and RERA registrations to ensure your peace of mind.</p>
+            </div>
+            <div class="glass-card benefit-item">
+                <i data-lucide="gem" size="40"></i>
+                <h4>Prime Locations</h4>
+                <p>Curated inventory in emerging investment corridors and high-appreciation zones across Maharashtra.</p>
+            </div>
+            <div class="glass-card benefit-item">
+                <i data-lucide="user-check" size="40"></i>
+                <h4>Expert Advisory</h4>
+                <p>Personalized consultation from seasoned real estate strategists to help you find the perfect match.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-links" style="grid-column: span 2">
+                <span class="footer-logo">MAHAPLOTS</span>
+                <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 300px;">Helping thousands find their piece of earth in the heart of Maharashtra. Luxury plots, weekend homes, and high-growth investments.</p>
+            </div>
+            <div class="footer-links">
+                <h5>Quick Links</h5>
+                <a href="#">About Us</a>
+                <a href="#">Our Projects</a>
+                <a href="#">Buyer Guide</a>
+                <a href="#">Contact Us</a>
+            </div>
+            <div class="footer-links">
+                <h5>Legal</h5>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms & Conditions</a>
+                <a href="#">RERA Disclosure</a>
+                <a href="#">Refund Policy</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 MahaPlots. All rights reserved. Designed for elite plot discovery.</p>
+            <div style="display: flex; gap: 1rem;">
+                <a href="#" style="color: var(--text-muted)">Instagram</a>
+                <a href="#" style="color: var(--text-muted)">LinkedIn</a>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-content">
+            <i data-lucide="check-circle" size="64" color="var(--accent-emerald)" style="margin-bottom: 1rem"></i>
+            <h2>Thank You!</h2>
+            <p style="color: var(--text-muted); margin: 1rem 0">Your personalized plot discovery request has been received. Our advisor will contact you shortly.</p>
+            <button class="chip active" style="width: 100%; padding: 1rem" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Data Models
+        const locations = {
+            "Near Mumbai (MMR)": ["Karjat", "Shahapur", "Palghar", "Asangaon", "Wada", "Dahanu", "Vasind"],
+            "Near Pune": ["Lonavala", "Mulshi", "Talegaon", "Chakan", "Shirwal", "Panshet"],
+            "Konkan & Coastal": ["Alibaug", "Dapoli", "Ratnagiri", "Sindhudurg", "Kashid", "Murud"],
+            "Hill & Nature Zones": ["Malshej", "Igpuri", "Bhandardara", "Satara"],
+            "Emerging Belts": ["Nashik Outskirts", "Sinnar", "Kolhapur Outskirts", "Dodamarg", "Sawantwadi"]
+        };
+
+        const state = {
+            selectedState: 'Maharashtra',
+            location: 'Anywhere in MH',
+            budget: 25,
+            size: '1000-2000',
+            purpose: 'Villa',
+            toggles: {
+                "MUM Access": true
+            }
+        };
+
+        // --- State Dropdown Logic ---
+        const stateTrigger = document.getElementById('stateTrigger');
+        const stateMenu = document.getElementById('stateMenu');
+        const stateText = document.getElementById('stateText');
+
+        stateTrigger.onclick = (e) => {
+            e.stopPropagation();
+            stateMenu.classList.toggle('active');
+            locationMenu.classList.remove('active');
+        };
+
+        function selectState(s) {
+            state.selectedState = s;
+            stateText.innerText = s;
+            stateMenu.classList.remove('active');
+        }
+
+        // --- Location Dropdown Logic ---
+        const locationMenu = document.getElementById('locationMenu');
+        const locationTrigger = document.getElementById('locationTrigger');
+        const locationText = document.getElementById('locationText');
+
+        Object.entries(locations).forEach(([group, items]) => {
+            const groupDiv = document.createElement('div');
+            groupDiv.className = 'group-label';
+            groupDiv.innerText = group;
+            locationMenu.appendChild(groupDiv);
+
+            items.forEach(city => {
+                const opt = document.createElement('div');
+                opt.className = 'option';
+                opt.innerText = city;
+                opt.onclick = () => {
+                    state.location = city;
+                    locationText.innerText = city;
+                    locationMenu.classList.remove('active');
+                };
+                locationMenu.appendChild(opt);
+            });
+        });
+
+        locationTrigger.onclick = (e) => {
+            e.stopPropagation();
+            locationMenu.classList.toggle('active');
+            stateMenu.classList.remove('active');
+        };
+
+        // --- Range Slider ---
+        const budgetSlider = document.getElementById('budgetSlider');
+        const budgetDisplay = document.getElementById('budgetDisplay');
+        
+        budgetSlider.oninput = (e) => {
+            const val = e.target.value;
+            state.budget = val;
+            budgetDisplay.innerText = `₹${val}L`;
+            // Deactivate chips if sliding manually
+            document.querySelectorAll('.chip-group:first-of-type .chip').forEach(c => c.classList.remove('active'));
+        };
+
+        // --- Chip Selection Logic ---
+        document.querySelectorAll('.chip').forEach(chip => {
+            chip.onclick = function() {
+                const parent = this.parentElement;
+                parent.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                
+                // If it's a budget chip
+                if(this.dataset.val && parent.previousElementSibling && parent.previousElementSibling.id === 'budgetDisplay') {
+                    budgetSlider.value = this.dataset.val;
+                    budgetDisplay.innerText = `₹${this.dataset.val}L`;
+                    state.budget = this.dataset.val;
+                }
+            };
+        });
+
+        // --- Purpose Selection ---
+        document.querySelectorAll('.intent-card').forEach(card => {
+            card.onclick = function() {
+                document.querySelectorAll('.intent-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                state.purpose = this.dataset.val;
+            };
+        });
+
+        // --- Toggles ---
+        document.querySelectorAll('.toggle-switch').forEach(toggle => {
+            toggle.onclick = function() {
+                this.classList.toggle('active');
+                state.toggles[this.dataset.key] = this.classList.contains('active');
+            };
+        });
+
+        // --- Advanced Collapse ---
+        const advTrigger = document.getElementById('advTrigger');
+        const advContent = document.getElementById('advContent');
+        const advIcon = document.getElementById('advIcon');
+        advTrigger.onclick = () => {
+            advContent.classList.toggle('open');
+            advIcon.style.transform = advContent.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0)';
+        };
+
+        // --- Inquiry System ---
+        const form = document.getElementById('mainInquiry');
+        form.onsubmit = (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('userName').value;
+            const phone = document.getElementById('userPhone').value;
+            const msg = document.getElementById('userMessage').value;
+
+            // Generate detailed query string
+            const activeToggles = Object.entries(state.toggles).filter(([k,v]) => v).map(([k]) => k).join(', ');
+            
+            const subject = encodeURIComponent(`Plot Inquiry: ${name} - ${state.location}`);
+            const body = encodeURIComponent(
+                `New Inquiry Details:\n\n` +
+                `Name: ${name}\n` +
+                `Phone: ${phone}\n` +
+                `State: ${state.selectedState}\n` +
+                `Location: ${state.location}\n` +
+                `Budget: ₹${state.budget}L\n` +
+                `Plot Size: ${state.size} sqft\n` +
+                `Purpose: ${state.purpose}\n` +
+                `Highlights: ${activeToggles}\n` +
+                `Message: ${msg}`
+            );
+
+            // Open mail client
+            window.location.href = `mailto:theharshtiwari521@gmail.com?subject=${subject}&body=${body}`;
+
+            // Show success popup
+            document.getElementById('successModal').style.display = 'flex';
+        };
+
+        function closeModal() {
+            document.getElementById('successModal').style.display = 'none';
+        }
+
+        // --- Scroll Reveal ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Close dropdown when clicking outside
+        window.onclick = (e) => {
+            if (!locationTrigger.contains(e.target) && !locationMenu.contains(e.target) && !stateTrigger.contains(e.target) && !stateMenu.contains(e.target)) {
+                locationMenu.classList.remove('active');
+                stateMenu.classList.remove('active');
+            }
+        };
+    </script>
+</body>
+</html>
